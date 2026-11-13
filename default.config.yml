@@ -35,7 +35,6 @@ mise_global_tools:
   # node version changes). omp's launcher runs on the mise `bun` above.
   "npm:@earendil-works/pi-coding-agent": "latest"
   "npm:@oh-my-pi/pi-coding-agent": "latest"
-  "npm:oh-my-openagent": "latest"
   # Python CLIs, each in its own uv-managed environment. `with` adds plugins
   # to the tool's environment, so they survive upgrades.
   "pypi:llm":

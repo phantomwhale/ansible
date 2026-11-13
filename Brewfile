@@ -11,7 +11,6 @@
 # libpqxx, bktec, ...) live in ~/code/BK/buildkite/Brewfile, not here.
 
 # === Taps ===
-tap "anomalyco/tap"         # opencode
 tap "asmvik/formulae"       # yabai + skhd (maintained fork of koekeishiya)
 tap "buildkite/buildkite"
 tap "datadog-labs/pack"     # pup
@@ -98,7 +97,6 @@ brew "poppler"             # PDF tools
 brew "yt-dlp"
 
 # === LLM / AI ===
-brew "anomalyco/tap/opencode"
 brew "getagentseal/codeburn/codeburn"
 brew "nono" # agent sandbox - profiles in dotfiles
 
