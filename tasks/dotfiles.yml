@@ -37,7 +37,7 @@
           -prune -o -type l -lname '*.dotfiles/*' -print 2>/dev/null | sort
       }
       before=$(links)
-      cd "$HOME/.dotfiles" && ./install-osx.sh
+      cd "$HOME/.dotfiles" && ./install-osx.sh || exit $?
       [ "$before" = "$(links)" ] || echo "dotfiles links changed"
   register: dotfiles_stow
   changed_when: dotfiles_stow.stdout is search('dotfiles links changed')
