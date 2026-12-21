@@ -10,19 +10,33 @@ This playbook should install and configures most of the software I use on my Mac
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
-2. Install Ansible: `/opt/homebrew/bin/brew install ansible`
-3. Install the casks that use `.pkg` installers: `/opt/homebrew/bin/brew install --cask google-drive tailscale-app zoom`. Homebrew always runs `.pkg` installers with `sudo`, which can't prompt for a password inside Ansible, so install these from a terminal before running the playbook.
-4. Clone or download this repository to your local drive.
-5. Run `/opt/homebrew/bin/ansible-galaxy install -r requirements.yml` inside this directory to install required Ansible collections.
-6. Run `/opt/homebrew/bin/ansible-playbook local.yml` inside this directory. No task needs `sudo`, so there is no 'BECOME' password prompt.
-7. Run `gh auth login`. Git reaches GitHub over HTTPS with the `gh` token: the dotfiles' `.gitconfig` rewrites `git@github.com:` URLs to HTTPS.
-8. Open 1Password, sign in, and turn on **Settings → Developer → Use the SSH agent**. The playbook points `~/.ssh/config` at that agent, which serves the SSH keys stored in 1Password; SSH to hosts other than GitHub fails until it is on.
+2. Install Ansible and the GitHub CLI: `/opt/homebrew/bin/brew install ansible gh`
+3. Log in to GitHub: `/opt/homebrew/bin/gh auth login`. Answer **No** when it asks "Authenticate Git with your GitHub credentials?": a Yes writes `~/.gitconfig`, which stops the dotfiles from stowing their own (delete that file if it was created). The playbook clones the private dotfiles repo with this login anyway, and afterwards the stowed `.gitconfig` makes git use it for all GitHub access over HTTPS, rewriting `git@github.com:` URLs to HTTPS.
+4. Sign in to the App Store. `mas` can only install apps for a signed-in account.
+5. Install the casks that use `.pkg` installers: `/opt/homebrew/bin/brew install --cask google-drive tailscale-app zoom`. Homebrew always runs `.pkg` installers with `sudo`, which can't prompt for a password inside Ansible, so install these from a terminal before running the playbook.
+6. Clone or download this repository to your local drive.
+7. Run `/opt/homebrew/bin/ansible-galaxy install -r requirements.yml` inside this directory to install required Ansible collections.
+8. Run `/opt/homebrew/bin/ansible-playbook local.yml` inside this directory. No task needs `sudo`, so there is no 'BECOME' password prompt.
+9. Open 1Password, sign in, and turn on **Settings → Developer → Use the SSH agent**. The playbook points `~/.ssh/config` at that agent, which serves the SSH keys stored in 1Password; SSH to hosts other than GitHub fails until it is on.
 
 Full paths are used because the shell isn't set up for Homebrew until the dotfiles are installed.
 
 The playbook installs everything else from the `Brewfile`, but never upgrades outdated packages (upgrades that need `sudo` can't prompt from inside Ansible). Upgrade interactively with `brew bundle upgrade` or `brew upgrade`.
 
 > Note: If Homebrew commands fail, might need to agree to Xcode's license or fix some other Brew issue. Run `brew doctor` to see if this is the case.
+
+> Note: If mise fails to install Ruby with a "GitHub artifact attestations verification failed" error, rerun only that step with the check off: `MISE_RUBY_GITHUB_ATTESTATIONS=false /opt/homebrew/bin/ansible-playbook local.yml --tags mise`. Don't install Ruby by hand first: mise only installs the RuboCop plugins when it installs Ruby for the playbook's config.
+
+## After the playbook
+
+These steps need a signed-in app, a permission prompt, or files from the old machine:
+
+- **Google Drive:** open it, sign in, then link the folder the todo.txt config reads: `ln -s ~/Library/CloudStorage/GoogleDrive-ben.turner@gmail.com/My\ Drive ~/GoogleDrive`.
+- **yabai and skhd:** run `yabai --start-service` and `skhd --start-service`, then allow both under **System Settings → Privacy & Security → Accessibility**.
+- **herdr plugins:** `herdr plugin install devashish2203/herdr-worktrunk` and `herdr plugin install ChmaraX/herdr-nvim`.
+- **Shell secrets:** with 1Password signed in, run `generate_zshenv_local` to write `~/.zshenv.local`.
+- **Machine-local mise config:** copy `~/.config/mise/conf.d/*.toml` from the old machine. These files are kept out of both repos on purpose.
+- **App sign-ins:** Raycast, CleanShot, Hyperkey, Obsidian and the other apps keep their settings in their own accounts or exports.
 
 ## Reference
 
