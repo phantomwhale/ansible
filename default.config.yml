@@ -17,18 +17,20 @@ mise_global_tools:
   # Languages and runtimes
   bun: "latest" # also the runtime for omp below
   go: "latest"
-  java: "temurin-17"
   node: "lts"
   python: "latest"
-  ruby: "latest"
-  rust: "latest"
+  # Each time mise installs a Ruby, it installs the RuboCop plugins that
+  # ~/.rubocop.yml (dotfiles) loads, so Mason's rubocop can lint files outside
+  # projects. Keep this list in step with that file's `plugins:`.
+  ruby:
+    version: "latest"
+    postinstall: >-
+      gem install --no-document rubocop rubocop-graphql rubocop-performance
+      rubocop-rails rubocop-rspec rubocop-thread_safety
   yarn: "1" # stay on the Yarn 1.x classic line
   # Portable dev CLIs
-  golangci-lint: "latest"
-  goreleaser: "latest"
   shellcheck: "latest"
   terraform: "latest"
-  tflint: "latest"
   # Buildkite-only tools (kubectl, helm, cilium-cli, overmind, k9s, buf,
   # lefthook, ...) come from ~/code/BK/buildkite/Brewfile and mise.toml.
   # Personal agent tooling (npm packages managed by mise, so they survive
@@ -41,16 +43,3 @@ mise_global_tools:
     version: "latest"
     with: ["llm-anthropic"]
   "pypi:pocketsmith-cli": "latest"
-
-# How many of the newest Ruby minor series (e.g. 4.0 and 3.4) to install and
-# provision gems into, alongside the global `ruby` pin above. The series are
-# resolved from `mise ls-remote ruby` on each run (see tasks/mise.yml), so a
-# new Ruby release is picked up without editing this file.
-mise_ruby_series_count: 2
-
-ruby_gems:
-  - bundle-audit
-  - timetrap
-  - rubocop
-  - rubocop-rails
-  - rubocop-rspec
