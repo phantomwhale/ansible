@@ -14,7 +14,8 @@ This playbook should install and configures most of the software I use on my Mac
 3. Install the casks that use `.pkg` installers: `/opt/homebrew/bin/brew install --cask google-drive tailscale-app zoom`. Homebrew always runs `.pkg` installers with `sudo`, which can't prompt for a password inside Ansible, so install these from a terminal before running the playbook.
 4. Clone or download this repository to your local drive.
 5. Run `/opt/homebrew/bin/ansible-galaxy install -r requirements.yml` inside this directory to install required Ansible collections.
-6. Run `/opt/homebrew/bin/ansible-playbook --ask-vault-pass local.yml` inside this directory. No task needs `sudo`, so there is no 'BECOME' password prompt.
+6. Run `/opt/homebrew/bin/ansible-playbook local.yml` inside this directory. No task needs `sudo`, so there is no 'BECOME' password prompt.
+7. Open 1Password, sign in, and turn on **Settings → Developer → Use the SSH agent**. The playbook points `~/.ssh/config` at that agent, which serves the SSH keys stored in 1Password; SSH and `git push` fail until it is on.
 
 Full paths are used because the shell isn't set up for Homebrew until the dotfiles are installed.
 

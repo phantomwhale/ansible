@@ -1,20 +1,19 @@
-- name: Ensure .ssh directory exists.
-  file:
-    dest: "{{ dest_key | dirname }}"
-    mode: 0700
+---
+# SSH keys live in 1Password and its SSH agent serves them, so no key files
+# are installed. Only this block of ~/.ssh/config is managed: other tools add
+# their own lines (OrbStack puts an `Include` at the top) and must keep them.
+- name: Ensure .ssh directory exists
+  ansible.builtin.file:
+    path: "{{ lookup('env', 'HOME') }}/.ssh"
     state: directory
-- name: Install ssh key
-  copy:
-    src: "{{ source_key }}"
-    dest: "{{ dest_key }}"
-    mode: 0600
-- name: Install ssh key public
-  copy:
-    src: "{{ source_key }}.pub"
-    dest: "{{ dest_key }}.pub"
-    mode: 0644
-- name: Add ssh config
-  copy:
-    src: "{{ ssh_config }}"
-    dest: "{{ lookup('env', 'HOME') }}/.ssh/config"
-    mode: 0644
+    mode: "0700"
+
+- name: Use the 1Password SSH agent
+  ansible.builtin.blockinfile:
+    path: "{{ lookup('env', 'HOME') }}/.ssh/config"
+    create: true
+    mode: "0600"
+    marker: "# {mark} ANSIBLE MANAGED: 1Password SSH agent"
+    block: |
+      Host *
+        IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
