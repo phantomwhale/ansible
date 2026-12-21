@@ -75,6 +75,9 @@ brew "datadog-labs/pack/pup", trusted: true # Datadog CLI - config dir set in .z
 # Without `link: true`, `brew bundle install` unlinks it and removes them.
 brew "libpq", link: true
 
+# === Media / graphics ===
+brew "imagemagick"        # `magick` - also runs the scripts in ~/.bin/imagemagick (dotfiles)
+
 # === LLM / AI ===
 brew "getagentseal/codeburn/codeburn", trusted: true
 brew "nono" # agent sandbox - profiles in dotfiles
