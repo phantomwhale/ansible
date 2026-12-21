@@ -64,7 +64,14 @@ This playbook should install and configures most of the software I use on my Mac
    /opt/homebrew/bin/ansible-playbook local.yml
    ```
 
-8. Open 1Password, sign in, and turn on **Settings → Developer → Use the SSH agent**. The playbook points `~/.ssh/config` at that agent, which serves the SSH keys stored in 1Password; SSH to hosts other than GitHub fails until it is on.
+8. Open 1Password, sign in, and in **Settings → Developer** turn on:
+
+   - **Use the SSH agent.** The playbook points `~/.ssh/config` at that agent, which serves the SSH keys stored in 1Password; SSH to hosts other than GitHub fails until it is on.
+   - **Integrate with 1Password CLI.** `op` signs in through the app; until this is on, it reports that no accounts are configured.
+
+   1Password only accepts these settings from its own app, so the playbook can't turn them on.
+
+   If `op` still reports `No accounts configured for use with 1Password CLI`, macOS may be blocking the terminal from 1Password's data. Open **System Settings → Privacy & Security → Files & Folders**, select your terminal (kitty, and each other terminal you run `op` from), turn on the setting that starts with **Data shared by 1Password**, then quit and reopen the terminal. If that setting isn't listed, run any `op` command in the terminal and choose **Allow** when macOS asks, then check again. Also check that **Settings → General → Keep 1Password in the menu bar** is on in 1Password.
 
 Full paths are used because the shell isn't set up for Homebrew until the dotfiles are installed.
 
