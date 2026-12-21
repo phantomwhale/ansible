@@ -39,3 +39,23 @@ mise_global_tools:
     version: "latest"
     with: ["llm-anthropic"]
   "pypi:pocketsmith-cli": "latest"
+
+# --- Dock --------------------------------------------------------------------
+# The Dock's items, in order. tasks/dock.yml rebuilds the Dock to match when
+# they differ, removing anything not listed. Apps that aren't installed are
+# skipped, so machine-specific ones like Self-Service can stay in the list.
+dock_apps:
+  - /System/Applications/App Store.app
+  - /System/Applications/System Settings.app
+  - /Applications/Self-Service.app
+  - /Applications/Zen.app
+
+# Folders right of the divider. view: grid|fan|list|auto; display:
+# folder|stack; sort: name|dateadded|datemodified|datecreated|kind.
+# These options apply when the folder is added; changing them alone doesn't
+# trigger a rebuild.
+dock_folders:
+  - path: "{{ lookup('env', 'HOME') }}/Downloads"
+    view: fan
+    display: stack
+    sort: dateadded

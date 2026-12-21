@@ -30,3 +30,7 @@
 
     - import_tasks: ./tasks/osx.yml
       tags: ["osx"]
+
+    # dockutil comes from the Brewfile.
+    - import_tasks: ./tasks/dock.yml
+      tags: ["dock"]

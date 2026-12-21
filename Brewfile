@@ -83,6 +83,7 @@ brew "getagentseal/codeburn/codeburn", trusted: true
 # nono is not here: tasks/nono.yml installs it from its own release builds.
 
 # === macOS ===
+brew "dockutil"           # sets the Dock's apps and folders - tasks/dock.yml
 brew "terminal-notifier"   # herdr system toasts; without it they fall back to osascript (Script Editor)
 brew "asmvik/formulae/yabai", trusted: true
 brew "asmvik/formulae/skhd", trusted: true

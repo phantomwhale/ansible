@@ -1,0 +1,75 @@
+---
+# dockutil has no "make the Dock look like this" mode, so compare the Dock's
+# items with dock_apps and dock_folders, and rebuild it only when they differ.
+- name: Check which Dock apps are installed
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    get_checksum: false
+  loop: "{{ dock_apps }}"
+  register: dock_app_stats
+
+- name: Read the Dock's items
+  ansible.builtin.command: "{{ homebrew_brew_bin_path }}/dockutil --list"
+  register: dock_list
+  changed_when: false
+
+# `dockutil --list` prints label, URL, section, plist and bundle ID, separated
+# by tabs. Reduce each line to "<section> <path>" to compare with the config.
+# Recently used apps are skipped: the Dock manages them.
+- name: Compare the Dock with the config
+  ansible.builtin.set_fact:
+    dock_installed_apps: "{{ dock_app_stats.results | selectattr('stat.exists') | map(attribute='item') | list }}"
+    dock_pinned_lines: "{{ dock_list.stdout_lines | reject('search', '\trecentApps\t') | list }}"
+
+- name: Rebuild the Dock
+  when: dock_current != dock_wanted
+  vars:
+    dock_current: >-
+      {{ dock_pinned_lines
+         | map('regex_replace', '^[^\t]*\t(?:file://)?([^\t]*?)/?\t([^\t]*)\t.*$', '\2 \1')
+         | map('urldecode') | list }}
+    dock_wanted: >-
+      {{ (dock_installed_apps | map('regex_replace', '^', 'persistentApps ') | list)
+         + (dock_folders | map(attribute='path') | map('regex_replace', '^', 'persistentOthers ') | list) }}
+    # dockutil removes an item by its URL as `--list` prints it. Spacers have
+    # no URL, so they go by type.
+    dock_pinned_urls: >-
+      {{ dock_pinned_lines | map('regex_replace', '^[^\t]*\t([^\t]*)\t.*$', '\1') | select | list }}
+  block:
+    # Not `--remove all`: that also clears the recent apps section.
+    - name: Remove the Dock's pinned items
+      ansible.builtin.command:
+        argv: >-
+          {{ [homebrew_brew_bin_path ~ '/dockutil']
+             + (['--remove'] | product(dock_pinned_urls) | flatten)
+             + ['--remove', 'spacer-tiles', '--no-restart'] }}
+
+    - name: Add Dock apps
+      ansible.builtin.command:
+        argv: ["{{ homebrew_brew_bin_path }}/dockutil", --add, "{{ item }}", --no-restart]
+      loop: "{{ dock_installed_apps }}"
+
+    - name: Add Dock folders
+      ansible.builtin.command:
+        argv:
+          - "{{ homebrew_brew_bin_path }}/dockutil"
+          - --add
+          - "{{ item.path }}"
+          - --view
+          - "{{ item.view }}"
+          - --display
+          - "{{ item.display }}"
+          - --sort
+          - "{{ item.sort }}"
+          - --no-restart
+      loop: "{{ dock_folders }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    # killall exits 1 when no Dock is running (no one logged in); it reads the
+    # new items when it starts.
+    - name: Restart the Dock
+      ansible.builtin.command: killall Dock
+      register: dock_restart
+      changed_when: dock_restart.rc == 0
+      failed_when: dock_restart.rc not in [0, 1]
