@@ -15,7 +15,8 @@ This playbook should install and configures most of the software I use on my Mac
 4. Clone or download this repository to your local drive.
 5. Run `/opt/homebrew/bin/ansible-galaxy install -r requirements.yml` inside this directory to install required Ansible collections.
 6. Run `/opt/homebrew/bin/ansible-playbook local.yml` inside this directory. No task needs `sudo`, so there is no 'BECOME' password prompt.
-7. Open 1Password, sign in, and turn on **Settings → Developer → Use the SSH agent**. The playbook points `~/.ssh/config` at that agent, which serves the SSH keys stored in 1Password; SSH and `git push` fail until it is on.
+7. Run `gh auth login`. Git reaches GitHub over HTTPS with the `gh` token: the dotfiles' `.gitconfig` rewrites `git@github.com:` URLs to HTTPS.
+8. Open 1Password, sign in, and turn on **Settings → Developer → Use the SSH agent**. The playbook points `~/.ssh/config` at that agent, which serves the SSH keys stored in 1Password; SSH to hosts other than GitHub fails until it is on.
 
 Full paths are used because the shell isn't set up for Homebrew until the dotfiles are installed.
 

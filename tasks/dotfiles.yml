@@ -10,13 +10,6 @@
     version: master
     update: false
 
-- name: Fix git remote
-  git_config:
-    repo: "{{ lookup('env', 'HOME') }}/.dotfiles"
-    scope: 'local' 
-    name: 'remote.origin.url'
-    value: 'git@github.com:phantomwhale/dotfiles.git'
-
 # `stow --restow` prints nothing, so a change is detected by comparing the
 # links into ~/.dotfiles near the top of $HOME before and after. Large trees
 # that never hold stowed links are skipped to keep the scan fast.
