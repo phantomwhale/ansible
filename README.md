@@ -99,13 +99,6 @@ These steps need a signed-in app, a permission prompt, or files from the old mac
   skhd --start-service
   ```
 
-- **herdr plugins:**
-
-  ```sh
-  herdr plugin install devashish2203/herdr-worktrunk
-  herdr plugin install ChmaraX/herdr-nvim
-  ```
-
 - **Shell secrets:** with 1Password signed in, write `~/.zshenv.local`:
 
   ```sh
