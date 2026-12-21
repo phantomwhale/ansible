@@ -11,7 +11,15 @@ This playbook should install and configures most of the software I use on my Mac
    ```
 
 2. Install Ansible and the GitHub CLI: `/opt/homebrew/bin/brew install ansible gh`
-3. Log in to GitHub: `/opt/homebrew/bin/gh auth login`. Answer **No** when it asks "Authenticate Git with your GitHub credentials?": a Yes writes `~/.gitconfig`, which stops the dotfiles from stowing their own (delete that file if it was created). The playbook clones the private dotfiles repo with this login anyway, and afterwards the stowed `.gitconfig` makes git use it for all GitHub access over HTTPS, rewriting `git@github.com:` URLs to HTTPS.
+3. Log in to GitHub: `/opt/homebrew/bin/gh auth login`, answering its questions like this:
+
+   - **Where do you use GitHub?** GitHub.com
+   - **How would you like to authenticate GitHub CLI?** Login with a web browser. `gh` prints a one-time code. 1Password isn't installed yet, so enter the code on your phone instead: open <https://github.com/login/device>, sign in there, enter the code, and authorize, including any single sign-on organizations it lists. `gh` finishes once the phone approves; ignore the browser window it opens on the laptop.
+   - **What is your preferred protocol for Git operations on this host?** HTTPS
+   - **Authenticate Git with your GitHub credentials?** No. Some logins ask **How would you like to proceed?** instead: choose **Continue without it (you manage Git credentials yourself)**. Either way, setting up Git here writes `~/.gitconfig`, which stops the dotfiles from stowing their own (delete that file if it was created).
+
+   `/opt/homebrew/bin/gh auth status` then shows you logged in with the `https` Git protocol. The playbook clones the private dotfiles repo with this login, and afterwards the stowed `.gitconfig` makes git use it for all GitHub access over HTTPS, rewriting `git@github.com:` URLs to HTTPS.
+
 4. Sign in to the App Store. `mas` can only install apps for a signed-in account.
 5. Install the casks that use `.pkg` installers: `/opt/homebrew/bin/brew install --cask google-drive tailscale-app zoom`. Homebrew always runs `.pkg` installers with `sudo`, which can't prompt for a password inside Ansible, so install these from a terminal before running the playbook.
 6. Clone or download this repository to your local drive.
