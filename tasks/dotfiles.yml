@@ -24,6 +24,10 @@
 # `stow --restow` prints nothing, so a change is detected by comparing the
 # links into ~/.dotfiles near the top of $HOME before and after. Large trees
 # that never hold stowed links are skipped to keep the scan fast.
+#
+# ~/.local/bin is added to PATH because the install script looks for nono
+# (installed there by tasks/nono.yml) to restore its packs, and on a new
+# machine the stowed .zshenv that puts it on PATH doesn't exist yet.
 - name: Stow dotfiles
   ansible.builtin.shell:
     cmd: |
@@ -37,3 +41,5 @@
       [ "$before" = "$(links)" ] || echo "dotfiles links changed"
   register: dotfiles_stow
   changed_when: dotfiles_stow.stdout is search('dotfiles links changed')
+  environment:
+    PATH: "{{ lookup('env', 'HOME') }}/.local/bin:{{ ansible_facts.env.PATH }}"

@@ -1,0 +1,16 @@
+---
+# nono comes from its own release builds, not Homebrew. The official install
+# script downloads the latest release and checks it against the release's
+# SHA-256 checksum. It goes in ~/.local/bin, which .zshenv puts first on PATH:
+# the script's default, /usr/local/bin, isn't writable on a fresh Apple Silicon
+# Mac, and the script's sudo fallback can't prompt inside Ansible.
+#
+# Install once; never upgrade here, like the Brewfile. Upgrade by rerunning the
+# script by hand.
+- name: Install nono
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://nono.sh/install.sh | sh
+    executable: /bin/bash
+    creates: "{{ lookup('env', 'HOME') }}/.local/bin/nono"
+  environment:
+    NONO_INSTALL_DIR: "{{ lookup('env', 'HOME') }}/.local/bin"

@@ -80,7 +80,7 @@ brew "imagemagick"        # `magick` - also runs the scripts in ~/.bin/imagemagi
 
 # === LLM / AI ===
 brew "getagentseal/codeburn/codeburn", trusted: true
-brew "nono" # agent sandbox - profiles in dotfiles
+# nono is not here: tasks/nono.yml installs it from its own release builds.
 
 # === macOS ===
 brew "mas"                 # Mac App Store CLI - required by the `mas` entries below
