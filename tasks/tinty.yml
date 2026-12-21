@@ -3,6 +3,17 @@
 # (stowed from the dotfiles repo), so this must run after the dotfiles are stowed.
 # .zshrc and kitty.conf read the files tinty generates; nothing uses standalone
 # base16/tinted-shell checkouts any more.
+#
+# One item, herdr's theme, is a template repo the dotfiles' setup script
+# generates under ~/.local/share. `tinty install` rejects the whole config
+# until it exists, so build it first; the script runs `tinty install` itself.
+- name: Set up the herdr tinty template
+  ansible.builtin.command:
+    cmd: bash {{ lookup('env', 'HOME') }}/.dotfiles/tinty/setup-herdr-theme.sh
+    creates: "{{ lookup('env', 'HOME') }}/.local/share/herdr-tinty-template/themes"
+  environment:
+    PATH: "{{ homebrew_brew_bin_path }}:{{ ansible_facts.env.PATH }}"
+
 - name: Install tinty theme repositories
   ansible.builtin.command:
     cmd: "{{ homebrew_brew_bin_path }}/tinty install"
