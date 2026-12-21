@@ -21,6 +21,21 @@
     GIT_CONFIG_KEY_1: credential.https://github.com.helper
     GIT_CONFIG_VALUE_1: "!{{ homebrew_brew_bin_path }}/gh auth git-credential"
 
+# `gh auth login` can write a ~/.gitconfig (its Git credential setup) before
+# the dotfiles exist, and stow refuses to replace a regular file with its
+# link. Keep that file as a backup and let the dotfiles' .gitconfig take over:
+# it already sends GitHub logins through gh. A stowed link is left alone.
+- name: Move aside a ~/.gitconfig written before the dotfiles
+  ansible.builtin.shell:
+    cmd: |
+      f="$HOME/.gitconfig"
+      if [ -f "$f" ] && [ ! -L "$f" ]; then
+        backup="$f.before-dotfiles.$(date +%Y%m%d%H%M%S)"
+        mv "$f" "$backup" && echo "moved $f to $backup"
+      fi
+  register: gitconfig_aside
+  changed_when: gitconfig_aside.stdout | length > 0
+
 # `stow --restow` prints nothing, so a change is detected by comparing the
 # links into ~/.dotfiles near the top of $HOME before and after. Large trees
 # that never hold stowed links are skipped to keep the scan fast.
