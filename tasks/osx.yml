@@ -1,21 +1,43 @@
 ---
-- name: "Disable periods after two spaces"
-  osx_defaults:
-    domain: NSGlobalDomain
-    key: NSAutomaticPeriodSubstitutionEnabled
-    type: int
-    value: 0
+# Each `type` must match the type macOS already stores for the key, or
+# osx_defaults fails; check it with `defaults read-type <domain> <key>`.
+# `restart` names the process that reads the key only at startup.
+- name: "Set macOS preferences"
+  community.general.osx_defaults:
+    domain: "{{ item.domain }}"
+    key: "{{ item.key }}"
+    type: "{{ item.type }}"
+    value: "{{ item.value }}"
+  loop:
+    # Appearance and typing
+    - { domain: NSGlobalDomain, key: AppleInterfaceStyle, type: string, value: Dark }
+    - { domain: NSGlobalDomain, key: NSAutomaticPeriodSubstitutionEnabled, type: int, value: 0 } # no period after two spaces
+    # Pointer speeds; these apply from the next login
+    - { domain: NSGlobalDomain, key: com.apple.mouse.scaling, type: float, value: 0.5 }
+    - { domain: NSGlobalDomain, key: com.apple.scrollwheel.scaling, type: float, value: 0.75 }
+    # Dock and desktop
+    - { domain: com.apple.dock, key: orientation, type: string, value: right, restart: Dock }
+    - { domain: com.apple.dock, key: autohide, type: bool, value: true, restart: Dock }
+    - { domain: com.apple.dock, key: mru-spaces, type: bool, value: false, restart: Dock } # keep spaces in order
+    - { domain: com.apple.WindowManager, key: EnableStandardClickToShowDesktop, type: bool, value: false } # no wallpaper on desktop click
+    # Finder
+    - { domain: com.apple.finder, key: AppleShowAllFiles, type: bool, value: true, restart: Finder }
+    - { domain: NSGlobalDomain, key: AppleShowAllExtensions, type: bool, value: true, restart: Finder }
+    - { domain: com.apple.finder, key: FXPreferredViewStyle, type: string, value: Nlsv, restart: Finder } # list view
+    # Menu bar clock; applies from the next login
+    - { domain: com.apple.menuextra.clock, key: ShowSeconds, type: bool, value: true }
+  loop_control:
+    label: "{{ item.domain }} {{ item.key }}"
+  register: osx_preferences
 
-- name: "Stop Mission Control rearranging spaces"
-  osx_defaults:
-    domain: com.apple.dock
-    key: mru-spaces
-    type: bool
-    value: false
-
-- name: "Do not reveal wallpaper when clicking on desktop"
-  osx_defaults:
-    domain: com.apple.WindowManager
-    key: EnableStandardClickToShowDesktop
-    type: int
-    value: 0
+# killall exits 1 when the process isn't running (no one logged in); there is
+# nothing to restart then, and it reads the new values when it starts.
+- name: "Restart processes whose preferences changed"
+  ansible.builtin.command: "killall {{ item }}"
+  loop: >-
+    {{ osx_preferences.results | selectattr('changed')
+       | map(attribute='item') | selectattr('restart', 'defined')
+       | map(attribute='restart') | unique }}
+  register: osx_restart
+  changed_when: osx_restart.rc == 0
+  failed_when: osx_restart.rc not in [0, 1]
