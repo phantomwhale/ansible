@@ -10,7 +10,7 @@ This playbook should install and configures most of the software I use on my Mac
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
-2. Install Ansible, the GitHub CLI and the Mac App Store CLI: `/opt/homebrew/bin/brew install ansible gh mas`
+2. Install Ansible and the GitHub CLI: `/opt/homebrew/bin/brew install ansible gh`
 3. Log in to GitHub: `/opt/homebrew/bin/gh auth login`, answering its questions like this:
 
    - **Where do you use GitHub?** GitHub.com
@@ -18,18 +18,15 @@ This playbook should install and configures most of the software I use on my Mac
    - **What is your preferred protocol for Git operations on this host?** HTTPS
    - **Authenticate Git with your GitHub credentials?** No. Some logins ask **How would you like to proceed?** instead: choose **Continue without it (you manage Git credentials yourself)**. Either way, setting up Git here writes `~/.gitconfig`, which stops the dotfiles from stowing their own (delete that file if it was created).
 
-   After the last question, `gh` prints a one-time code and waits for **Enter**. If 1Password isn't set up on this laptop yet, approve the login on your phone: open <https://github.com/login/device>, sign in there, enter the code, and authorize, including any single sign-on organizations it lists. Press **Enter** on the laptop as well (`gh` doesn't finish until you do) and ignore the browser window it opens.
+   After the last question, `gh` prints a one-time code and waits for **Enter**. 1Password isn't installed yet, so approve the login on your phone: open <https://github.com/login/device>, sign in there, enter the code, and authorize, including any single sign-on organizations it lists. Press **Enter** on the laptop as well (`gh` doesn't finish until you do) and ignore the browser window it opens.
 
    `/opt/homebrew/bin/gh auth status` then shows you logged in with the `https` Git protocol. The playbook clones the private dotfiles repo with this login, and afterwards the stowed `.gitconfig` makes git use it for all GitHub access over HTTPS, rewriting `git@github.com:` URLs to HTTPS.
 
-4. Sign in to the App Store, then install The Unarchiver: `sudo /opt/homebrew/bin/mas install 425424353`. `mas` needs root to install apps, so this can't run inside the playbook.
-5. Install the casks that need `sudo`, from a terminal: `sudo` can't prompt for a password inside Ansible.
-   - `/opt/homebrew/bin/brew install --cask google-drive tailscale-app`: Homebrew always runs `.pkg` installers with `sudo`.
-   - `/opt/homebrew/bin/brew install --cask --adopt 1password`: Homebrew uses `sudo` to take over a 1Password you installed by hand, and only takes it over with `--adopt`. With no existing copy, it installs normally.
-6. Clone or download this repository to your local drive.
-7. Run `/opt/homebrew/bin/ansible-galaxy install -r requirements.yml` inside this directory to install required Ansible collections.
-8. Run `/opt/homebrew/bin/ansible-playbook local.yml` inside this directory. No task needs `sudo`, so there is no 'BECOME' password prompt.
-9. Open 1Password, sign in, and turn on **Settings → Developer → Use the SSH agent**. The playbook points `~/.ssh/config` at that agent, which serves the SSH keys stored in 1Password; SSH to hosts other than GitHub fails until it is on.
+4. Install the casks that use `.pkg` installers: `/opt/homebrew/bin/brew install --cask google-drive tailscale-app`. Homebrew always runs `.pkg` installers with `sudo`, which can't prompt for a password inside Ansible, so install these from a terminal before running the playbook.
+5. Clone or download this repository to your local drive.
+6. Run `/opt/homebrew/bin/ansible-galaxy install -r requirements.yml` inside this directory to install required Ansible collections.
+7. Run `/opt/homebrew/bin/ansible-playbook local.yml` inside this directory. No task needs `sudo`, so there is no 'BECOME' password prompt.
+8. Open 1Password, sign in, and turn on **Settings → Developer → Use the SSH agent**. The playbook points `~/.ssh/config` at that agent, which serves the SSH keys stored in 1Password; SSH to hosts other than GitHub fails until it is on.
 
 Full paths are used because the shell isn't set up for Homebrew until the dotfiles are installed.
 

@@ -83,7 +83,6 @@ brew "getagentseal/codeburn/codeburn", trusted: true
 # nono is not here: tasks/nono.yml installs it from its own release builds.
 
 # === macOS ===
-brew "mas"                 # Mac App Store CLI; `mas install` needs sudo, so the README installs App Store apps
 brew "terminal-notifier"   # herdr system toasts; without it they fall back to osascript (Script Editor)
 brew "asmvik/formulae/yabai", trusted: true
 brew "asmvik/formulae/skhd", trusted: true
