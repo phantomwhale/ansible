@@ -83,7 +83,7 @@ brew "getagentseal/codeburn/codeburn", trusted: true
 # nono is not here: tasks/nono.yml installs it from its own release builds.
 
 # === macOS ===
-brew "mas"                 # Mac App Store CLI - required by the `mas` entries below
+brew "mas"                 # Mac App Store CLI; `mas install` needs sudo, so the README installs App Store apps
 brew "terminal-notifier"   # herdr system toasts; without it they fall back to osascript (Script Editor)
 brew "asmvik/formulae/yabai", trusted: true
 brew "asmvik/formulae/skhd", trusted: true
@@ -141,6 +141,3 @@ cask "pear-devs/pear/pear-desktop", trusted: true # installs "YouTube Music.app"
 # === Casks: fonts ===
 # kitty draws Nerd Font symbols itself, so no patched font is needed.
 cask "font-fira-code"
-
-# === Mac App Store ===
-mas "The Unarchiver", id: 425_424_353
