@@ -16,6 +16,7 @@ tap "buildkite/buildkite"
 tap "datadog-labs/pack"     # pup
 tap "getagentseal/codeburn"
 tap "lox/tap"               # slack-cli (Slack reader CLI, not Slack's official `slack`)
+tap "pear-devs/pear"        # pear-desktop (YouTube Music desktop app)
 tap "schpet/tap"            # linear cli
 tap "tinted-theming/tinted" # tinty
 
@@ -35,33 +36,21 @@ brew "tree-sitter-cli"     # nvim-treesitter `main` branch compiles parsers with
 brew "shfmt"               # none-ls formatter
 
 # === Core CLI utilities ===
-brew "ast-grep"
 brew "bat"                 # cat with syntax highlighting (aliased to `cat`)
-brew "broot"               # interactive tree - launcher sourced in .zshrc
-brew "btop"                # resource monitor
 brew "eza"                 # ls replacement (aliased to `ls`)
 brew "fzf"                 # fuzzy finder - .zshrc keybindings + git aliases
+brew "herdr"               # agent multiplexer - config stowed from dotfiles
 brew "jq"                  # JSON processor
-brew "just"                # command runner
 brew "ripgrep"
 brew "sl"
-brew "sponge"              # soak up stdin before writing to the same file
 brew "stow"                # dotfiles manager - used by install-osx.sh
 brew "todo-txt"
 brew "tree"
-brew "tuios"               # terminal multiplexer TUI
 brew "yazi"                # file manager TUI
 brew "zoxide"              # `z` / `zi` - initialised in .zshrc, used by telescope-zoxide
 
-# === Markdown viewers ===
+# === Markdown viewer ===
 brew "glow"                # markdown TUI - used by ai_functions.zsh
-brew "mdcat"               # markdown pager
-
-# === Network / HTTP ===
-brew "httpie"              # `http` / `https`
-brew "lftp"                # FTP/SFTP client
-brew "rsync"               # current rsync over the macOS default
-brew "wget"
 
 # === Git / VCS ===
 brew "gh"
@@ -74,11 +63,11 @@ brew "worktrunk"           # `wt` - git worktree manager for parallel AI agents
 brew "uv" # used by mise's pypi backend (llm) and for `uv tool` installs
 
 # === Cloud / infra ===
+# `docker compose` comes with OrbStack.
 brew "ansible"
 brew "awscli"
 brew "aws-vault"             # maintained ByteNess fork; replaces the discontinued aws-vault-binary cask
-brew "docker-compose"
-brew "datadog-labs/pack/pup" # Datadog CLI - config dir set in .zshenv
+brew "datadog-labs/pack/pup", trusted: true # Datadog CLI - config dir set in .zshenv
 
 # === Databases ===
 # Client tools only (psql, pg_dump). Servers run in Docker/OrbStack.
@@ -86,35 +75,23 @@ brew "datadog-labs/pack/pup" # Datadog CLI - config dir set in .zshenv
 # Without `link: true`, `brew bundle install` unlinks it and removes them.
 brew "libpq", link: true
 
-# === Media / graphics ===
-brew "exiftool"
-brew "ffmpeg"              # runtime delegate for yt-dlp stream merging
-brew "ghostscript"         # runtime delegate for imagemagick PDF/EPS
-brew "imagemagick"
-brew "img2pdf"
-brew "marp-cli"            # markdown presentations
-brew "poppler"             # PDF tools
-brew "yt-dlp"
-
 # === LLM / AI ===
-brew "getagentseal/codeburn/codeburn"
+brew "getagentseal/codeburn/codeburn", trusted: true
 brew "nono" # agent sandbox - profiles in dotfiles
 
 # === macOS ===
 brew "mas"                 # Mac App Store CLI - required by the `mas` entries below
-brew "xcodes"              # Xcode version manager
 brew "terminal-notifier"   # herdr system toasts; without it they fall back to osascript (Script Editor)
 brew "thaw"
-brew "asmvik/formulae/yabai"
-brew "asmvik/formulae/skhd"
+brew "asmvik/formulae/yabai", trusted: true
+brew "asmvik/formulae/skhd", trusted: true
 
 # === Buildkite ===
-brew "buildkite/buildkite/bk@3"
-brew "buildkite/buildkite/buildkite-agent@3"
+brew "buildkite/buildkite/bk@3", trusted: true
 
 # === Other tap-specific brews ===
-brew "schpet/tap/linear" # used by the using-linear / starting-linear-issue skills
-brew "tinted-theming/tinted/tinty"
+brew "schpet/tap/linear", trusted: true # used by the using-linear / starting-linear-issue skills
+brew "tinted-theming/tinted/tinty", trusted: true
 
 # === Casks: 1Password ===
 cask "1password"
@@ -127,62 +104,41 @@ cask "zen"
 cask "kitty"
 
 # === Casks: dev tools ===
-cask "dash"
-cask "mitmproxy"
-cask "ngrok"
 cask "orbstack"
-cask "session-manager-plugin"
-cask "lox/tap/slack-cli"
+cask "lox/tap/slack-cli", trusted: true
+
+# === Casks: network ===
+cask "tailscale-app"
 
 # === Casks: productivity ===
 cask "cleanshot"
 cask "daisydisk"
 cask "google-drive"
+cask "granola"
 cask "hyperkey"
 cask "linear"
+cask "macwhisper"
 cask "notunes"
 cask "obsidian"
 cask "raycast"
+cask "stay"                # restores window positions across display changes
 
 # === Casks: hardware/peripherals ===
 cask "keymapp"             # ZSA keyboard configurator
-cask "logitune"            # Logitech webcam tuning
 
 # === Casks: communication ===
+cask "discord"
 cask "signal"
 cask "slack"
+cask "zoom"
 
 # === Casks: media ===
-cask "calibre"
-cask "gimp"
-cask "transmission"
-cask "vlc"
 cask "yacreader"
-
-# === Casks: screencasting ===
-cask "keycastr"
-
-# === Casks: gaming ===
-cask "epic-games"
-cask "highball" # run Windows games
-cask "steam"
+cask "pear-devs/pear/pear-desktop", trusted: true # installs "YouTube Music.app"
 
 # === Casks: fonts ===
+# kitty draws Nerd Font symbols itself, so no patched font is needed.
 cask "font-fira-code"
-cask "font-fira-code-nerd-font"
-cask "font-fira-mono"
-cask "font-fira-mono-for-powerline"
-cask "font-fira-sans"
 
 # === Mac App Store ===
-mas "Amphetamine", id: 937_984_704
-mas "GarageBand", id: 682_658_836
-mas "ImageDiff", id: 1_602_522_152
-mas "iMovie", id: 408_981_434
-mas "Keynote", id: 409_183_694
-mas "Meeter", id: 1_510_445_899
-mas "Monodraw", id: 920_404_675
-mas "Numbers", id: 409_203_825
-mas "Pages", id: 409_201_541
-mas "Pixea", id: 1_507_782_672
 mas "The Unarchiver", id: 425_424_353

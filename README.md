@@ -11,9 +11,10 @@ This playbook should install and configures most of the software I use on my Mac
    ```
 
 2. Install Ansible: `/opt/homebrew/bin/brew install ansible`
-3. Clone or download this repository to your local drive.
-4. Run `/opt/homebrew/bin/ansible-galaxy install -r requirements.yml` inside this directory to install required Ansible collections.
-5. Run `/opt/homebrew/bin/ansible-playbook --ask-vault-pass local.yml` inside this directory. No task needs `sudo`, so there is no 'BECOME' password prompt.
+3. Install the casks that use `.pkg` installers: `/opt/homebrew/bin/brew install --cask google-drive tailscale-app zoom`. Homebrew always runs `.pkg` installers with `sudo`, which can't prompt for a password inside Ansible, so install these from a terminal before running the playbook.
+4. Clone or download this repository to your local drive.
+5. Run `/opt/homebrew/bin/ansible-galaxy install -r requirements.yml` inside this directory to install required Ansible collections.
+6. Run `/opt/homebrew/bin/ansible-playbook --ask-vault-pass local.yml` inside this directory. No task needs `sudo`, so there is no 'BECOME' password prompt.
 
 Full paths are used because the shell isn't set up for Homebrew until the dotfiles are installed.
 
@@ -24,9 +25,3 @@ The playbook installs everything else from the `Brewfile`, but never upgrades ou
 ## Reference
 
 Originally built on [Jeff Geerling](https://github.com/geerlingguy)'s <https://github.com/geerlingguy/ansible-collection-mac>; Homebrew is now installed during bootstrap and the playbook only applies the `Brewfile`.
-
-## Manual Steps
-
-> An incomplete, inexact and inaccurate list of other steps needed post-install that I haven't, can't or won't automate
-
-Install YouTube Music (Pear Desktop, formerly th-ch/youtube-music): download the `YouTube-Music-*-arm64.dmg` from <https://github.com/pear-devs/pear-desktop/releases/latest>.
