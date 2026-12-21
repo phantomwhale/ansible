@@ -6,10 +6,17 @@
 # here without a TTY, so any upgrade that needs sudo (mas apps, some casks)
 # can't prompt for a password and fails. Upgrade interactively instead:
 # `brew bundle upgrade` or `brew upgrade`.
+#
+# Brewfile entries marked `trusted: true` are trusted as they install, and
+# Homebrew saves that trust under $XDG_CONFIG_HOME/homebrew (~/.homebrew when
+# it's unset). The stowed .zshrc sets XDG_CONFIG_HOME=~/.config, so set it
+# here too: otherwise a new machine's first run saves trust where later shells
+# never look, and `brew upgrade` refuses the third-party packages.
 - name: Install Brewfile packages
   ansible.builtin.command:
     cmd: "{{ homebrew_brew_bin_path }}/brew bundle install --file {{ playbook_dir }}/Brewfile"
   environment:
     HOMEBREW_BUNDLE_NO_UPGRADE: "1"
+    XDG_CONFIG_HOME: "{{ lookup('env', 'HOME') }}/.config"
   register: brew_bundle
   changed_when: brew_bundle.stdout is search('^(Installing|Tapping|Upgrading) ', multiline=True)
