@@ -31,7 +31,7 @@ The playbook installs everything else from the `Brewfile`, but never upgrades ou
 
 These steps need a signed-in app, a permission prompt, or files from the old machine:
 
-- **Google Drive:** open it, sign in, then link the folder the todo.txt config reads: `ln -s ~/Library/CloudStorage/GoogleDrive-ben.turner@gmail.com/My\ Drive ~/GoogleDrive`.
+- **Google Drive:** open it, sign in, then link the folder the todo.txt config reads: `ln -s ~/Library/CloudStorage/GoogleDrive-*/My\ Drive ~/GoogleDrive`. The wildcard matches the one signed-in account's folder, which is named after its email address.
 - **yabai and skhd:** run `yabai --start-service` and `skhd --start-service`, then allow both under **System Settings → Privacy & Security → Accessibility**.
 - **herdr plugins:** `herdr plugin install devashish2203/herdr-worktrunk` and `herdr plugin install ChmaraX/herdr-nvim`.
 - **Shell secrets:** with 1Password signed in, run `generate_zshenv_local` to write `~/.zshenv.local`.
