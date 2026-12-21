@@ -10,8 +10,19 @@ This playbook should install and configures most of the software I use on my Mac
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
-2. Install Ansible and the GitHub CLI: `/opt/homebrew/bin/brew install ansible gh`
-3. Log in to GitHub: `/opt/homebrew/bin/gh auth login`, answering its questions like this:
+2. Install Ansible and the GitHub CLI:
+
+   ```sh
+   /opt/homebrew/bin/brew install ansible gh
+   ```
+
+3. Log in to GitHub:
+
+   ```sh
+   /opt/homebrew/bin/gh auth login
+   ```
+
+   Answer its questions like this:
 
    - **Where do you use GitHub?** GitHub.com
    - **How would you like to authenticate GitHub CLI?** Login with a web browser
@@ -20,30 +31,87 @@ This playbook should install and configures most of the software I use on my Mac
 
    After the last question, `gh` prints a one-time code and waits for **Enter**. 1Password isn't installed yet, so approve the login on your phone: open <https://github.com/login/device>, sign in there, enter the code, and authorize, including any single sign-on organizations it lists. Press **Enter** on the laptop as well (`gh` doesn't finish until you do) and ignore the browser window it opens.
 
-   `/opt/homebrew/bin/gh auth status` then shows you logged in with the `https` Git protocol. The playbook clones the private dotfiles repo with this login, and afterwards the stowed `.gitconfig` makes git use it for all GitHub access over HTTPS, rewriting `git@github.com:` URLs to HTTPS.
+   Check it shows you logged in with the `https` Git protocol:
 
-4. Install the casks that use `.pkg` installers: `/opt/homebrew/bin/brew install --cask google-drive tailscale-app`. Homebrew always runs `.pkg` installers with `sudo`, which can't prompt for a password inside Ansible, so install these from a terminal before running the playbook.
-5. Clone or download this repository to your local drive.
-6. Run `/opt/homebrew/bin/ansible-galaxy install -r requirements.yml` inside this directory to install required Ansible collections.
-7. Run `/opt/homebrew/bin/ansible-playbook local.yml` inside this directory. No task needs `sudo`, so there is no 'BECOME' password prompt.
+   ```sh
+   /opt/homebrew/bin/gh auth status
+   ```
+
+   The playbook clones the private dotfiles repo with this login, and afterwards the stowed `.gitconfig` makes git use it for all GitHub access over HTTPS, rewriting `git@github.com:` URLs to HTTPS.
+
+4. Install the casks that use `.pkg` installers. Homebrew always runs `.pkg` installers with `sudo`, which can't prompt for a password inside Ansible, so install these from a terminal first:
+
+   ```sh
+   /opt/homebrew/bin/brew install --cask google-drive tailscale-app
+   ```
+
+5. Clone this repository and change into it:
+
+   ```sh
+   git clone https://github.com/phantomwhale/ansible.git ~/code/ansible
+   cd ~/code/ansible
+   ```
+
+6. Install the Ansible collections the playbook needs:
+
+   ```sh
+   /opt/homebrew/bin/ansible-galaxy install -r requirements.yml
+   ```
+
+7. Run the playbook. No task needs `sudo`, so there is no 'BECOME' password prompt:
+
+   ```sh
+   /opt/homebrew/bin/ansible-playbook local.yml
+   ```
+
 8. Open 1Password, sign in, and turn on **Settings → Developer → Use the SSH agent**. The playbook points `~/.ssh/config` at that agent, which serves the SSH keys stored in 1Password; SSH to hosts other than GitHub fails until it is on.
 
 Full paths are used because the shell isn't set up for Homebrew until the dotfiles are installed.
 
 The playbook installs everything else from the `Brewfile`, but never upgrades outdated packages (upgrades that need `sudo` can't prompt from inside Ansible). Upgrade interactively with `brew bundle upgrade` or `brew upgrade`.
 
-> Note: If Homebrew commands fail, might need to agree to Xcode's license or fix some other Brew issue. Run `brew doctor` to see if this is the case.
+> Note: If Homebrew commands fail, you might need to agree to Xcode's license or fix some other Homebrew issue. This shows whether that's the case:
+>
+> ```sh
+> /opt/homebrew/bin/brew doctor
+> ```
 
-> Note: If mise fails to install Ruby with a "GitHub artifact attestations verification failed" error, rerun only that step with the check off: `MISE_RUBY_GITHUB_ATTESTATIONS=false /opt/homebrew/bin/ansible-playbook local.yml --tags mise`. Don't install Ruby by hand first: mise only installs the RuboCop plugins when it installs Ruby for the playbook's config.
+> Note: If mise fails to install Ruby with a "GitHub artifact attestations verification failed" error, rerun only that step with the check off. Don't install Ruby by hand first: mise only installs the RuboCop plugins when it installs Ruby for the playbook's config.
+>
+> ```sh
+> MISE_RUBY_GITHUB_ATTESTATIONS=false /opt/homebrew/bin/ansible-playbook local.yml --tags mise
+> ```
 
 ## After the playbook
 
-These steps need a signed-in app, a permission prompt, or files from the old machine:
+These steps need a signed-in app, a permission prompt, or files from the old machine. Run the commands in a new terminal, which has the dotfiles' shell setup.
 
-- **Google Drive:** open it, sign in, then link the folder the todo.txt config reads: `ln -s ~/Library/CloudStorage/GoogleDrive-*/My\ Drive ~/GoogleDrive`. The wildcard matches the one signed-in account's folder, which is named after its email address.
-- **yabai and skhd:** run `yabai --start-service` and `skhd --start-service`, then allow both under **System Settings → Privacy & Security → Accessibility**.
-- **herdr plugins:** `herdr plugin install devashish2203/herdr-worktrunk` and `herdr plugin install ChmaraX/herdr-nvim`.
-- **Shell secrets:** with 1Password signed in, run `generate_zshenv_local` to write `~/.zshenv.local`.
+- **Google Drive:** open it and sign in, then link the folder the todo.txt config reads. The wildcard matches the one signed-in account's folder, which is named after its email address:
+
+  ```sh
+  ln -s ~/Library/CloudStorage/GoogleDrive-*/My\ Drive ~/GoogleDrive
+  ```
+
+- **yabai and skhd:** start both, then allow them under **System Settings → Privacy & Security → Accessibility**:
+
+  ```sh
+  yabai --start-service
+  skhd --start-service
+  ```
+
+- **herdr plugins:**
+
+  ```sh
+  herdr plugin install devashish2203/herdr-worktrunk
+  herdr plugin install ChmaraX/herdr-nvim
+  ```
+
+- **Shell secrets:** with 1Password signed in, write `~/.zshenv.local`:
+
+  ```sh
+  generate_zshenv_local
+  ```
+
 - **Machine-local mise config:** copy `~/.config/mise/conf.d/*.toml` from the old machine. These files are kept out of both repos on purpose.
 - **App sign-ins:** Raycast, CleanShot, Hyperkey, Obsidian and the other apps keep their settings in their own accounts or exports.
 
