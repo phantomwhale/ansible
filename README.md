@@ -14,9 +14,11 @@ This playbook should install and configures most of the software I use on my Mac
 3. Log in to GitHub: `/opt/homebrew/bin/gh auth login`, answering its questions like this:
 
    - **Where do you use GitHub?** GitHub.com
-   - **How would you like to authenticate GitHub CLI?** Login with a web browser. `gh` prints a one-time code. 1Password isn't installed yet, so enter the code on your phone instead: open <https://github.com/login/device>, sign in there, enter the code, and authorize, including any single sign-on organizations it lists. `gh` finishes once the phone approves; ignore the browser window it opens on the laptop.
+   - **How would you like to authenticate GitHub CLI?** Login with a web browser
    - **What is your preferred protocol for Git operations on this host?** HTTPS
    - **Authenticate Git with your GitHub credentials?** No. Some logins ask **How would you like to proceed?** instead: choose **Continue without it (you manage Git credentials yourself)**. Either way, setting up Git here writes `~/.gitconfig`, which stops the dotfiles from stowing their own (delete that file if it was created).
+
+   After the last question, `gh` prints a one-time code and waits for **Enter**. 1Password isn't installed yet, so approve the login on your phone: open <https://github.com/login/device>, sign in there, enter the code, and authorize, including any single sign-on organizations it lists. Press **Enter** on the laptop as well (`gh` doesn't finish until you do) and ignore the browser window it opens.
 
    `/opt/homebrew/bin/gh auth status` then shows you logged in with the `https` Git protocol. The playbook clones the private dotfiles repo with this login, and afterwards the stowed `.gitconfig` makes git use it for all GitHub access over HTTPS, rewriting `git@github.com:` URLs to HTTPS.
 
