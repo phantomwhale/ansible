@@ -133,7 +133,6 @@ cask "keymapp"             # ZSA keyboard configurator
 cask "discord"
 cask "signal"
 cask "slack"
-cask "zoom"
 
 # === Casks: media ===
 cask "yacreader"
