@@ -85,7 +85,6 @@ brew "getagentseal/codeburn/codeburn", trusted: true
 # === macOS ===
 brew "mas"                 # Mac App Store CLI - required by the `mas` entries below
 brew "terminal-notifier"   # herdr system toasts; without it they fall back to osascript (Script Editor)
-brew "thaw"
 brew "asmvik/formulae/yabai", trusted: true
 brew "asmvik/formulae/skhd", trusted: true
 
@@ -124,6 +123,7 @@ cask "macwhisper"
 cask "notunes"
 cask "obsidian"
 cask "raycast"
+cask "thaw"                # menu bar manager
 cask "stay"                # restores window positions across display changes
 
 # === Casks: hardware/peripherals ===
