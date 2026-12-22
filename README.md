@@ -115,6 +115,7 @@ These steps need a signed-in app, a permission prompt, or files from the old mac
   ```
 
 - **Machine-local mise config:** copy `~/.config/mise/conf.d/*.toml` from the old machine. These files are kept out of both repos on purpose.
+- **Shell, zoxide and Neovim history:** copy `~/.zsh_history`, `~/.local/share/zoxide/db.txt`, and the `~/.local/state/nvim/shada/` and `~/.local/state/nvim/undo/` folders from the old machine, replacing the new machine's copies. Do it early: anything recorded on the new machine before the copy is lost.
 - **App sign-ins:** Raycast, CleanShot, Hyperkey, Obsidian and the other apps keep their settings in their own accounts or exports.
 
 ## Reference
