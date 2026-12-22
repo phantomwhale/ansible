@@ -19,7 +19,7 @@
     - { domain: com.apple.dock, key: orientation, type: string, value: right, restart: Dock }
     - { domain: com.apple.dock, key: autohide, type: bool, value: true, restart: Dock }
     - { domain: com.apple.dock, key: mru-spaces, type: bool, value: false, restart: Dock } # keep spaces in order
-    - { domain: com.apple.WindowManager, key: EnableStandardClickToShowDesktop, type: bool, value: false } # no wallpaper on desktop click
+    - { domain: com.apple.WindowManager, key: EnableStandardClickToShowDesktop, type: int, value: 0 } # no wallpaper on desktop click
     # Finder
     - { domain: com.apple.finder, key: AppleShowAllFiles, type: bool, value: true, restart: Finder }
     - { domain: NSGlobalDomain, key: AppleShowAllExtensions, type: bool, value: true, restart: Finder }
