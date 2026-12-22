@@ -34,3 +34,8 @@
     # dockutil comes from the Brewfile.
     - import_tasks: ./tasks/dock.yml
       tags: ["dock"]
+
+    # Reads keys with `op`, which needs 1Password signed in, so this runs only
+    # when asked for: --tags licenses
+    - import_tasks: ./tasks/licenses.yml
+      tags: ['licenses', 'never']

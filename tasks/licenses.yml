@@ -1,0 +1,36 @@
+---
+# Software license keys, read from 1Password. `op` only works once 1Password is
+# signed in, after the first run, so local.yml runs these only when asked for
+# with `--tags licenses`.
+
+# MacWhisper reads its key from this "MDM license file" when it launches, then
+# checks it with Gumroad. Only licenseKey is set: each `allows...` key left out
+# stays a user setting. See
+# https://docs.macwhisper.com/article/27-deploying-macwhisper-with-mdm
+- name: Read the MacWhisper license key from 1Password
+  ansible.builtin.command: "{{ homebrew_brew_bin_path }}/op read op://Private/MacWhisper/reg_code"
+  register: macwhisper_license
+  changed_when: false
+  check_mode: false # read-only, and the next task needs its output
+  no_log: true
+
+- name: Ensure MacWhisper's Application Support folder exists
+  ansible.builtin.file:
+    path: "{{ lookup('env', 'HOME') }}/Library/Application Support/MacWhisper"
+    state: directory
+    mode: "0755"
+
+- name: Install the MacWhisper license file
+  ansible.builtin.copy:
+    dest: "{{ lookup('env', 'HOME') }}/Library/Application Support/MacWhisper/mdmlicense.plist"
+    mode: "0600"
+    content: |
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>licenseKey</key>
+        <string>{{ macwhisper_license.stdout | e }}</string>
+      </dict>
+      </plist>
+  no_log: true
