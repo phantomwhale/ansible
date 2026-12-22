@@ -43,11 +43,10 @@ mise_global_tools:
 # --- Dock --------------------------------------------------------------------
 # The Dock's items, in order. tasks/dock.yml rebuilds the Dock to match when
 # they differ, removing anything not listed. Apps that aren't installed are
-# skipped, so machine-specific ones like Self-Service can stay in the list.
+# skipped, so the list can name apps only some machines have.
 dock_apps:
   - /System/Applications/App Store.app
   - /System/Applications/System Settings.app
-  - /Applications/Self-Service.app
   - /Applications/Zen.app
 
 # Folders right of the divider. view: grid|fan|list|auto; display:
