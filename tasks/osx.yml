@@ -41,3 +41,51 @@
   register: osx_restart
   changed_when: osx_restart.rc == 0
   failed_when: osx_restart.rc not in [0, 1]
+
+# Ctrl-1..6 switch to desktops 1..6 (System Settings → Keyboard → Keyboard
+# Shortcuts → Mission Control). macOS ships these disabled. They are entries in
+# a nested dict, which osx_defaults can't edit, so compare and write them here.
+- name: "Read macOS keyboard shortcuts"
+  ansible.builtin.shell: "defaults export com.apple.symbolichotkeys - | plutil -extract AppleSymbolicHotKeys json -o - -"
+  register: osx_hotkeys
+  changed_when: false
+  check_mode: false # read-only, and later tasks need its output
+  failed_when: false # a fresh account has no AppleSymbolicHotKeys yet
+
+# Parameters: no character (65535), the virtual key code, Control (262144).
+- name: "Enable Ctrl-N to switch to desktop N"
+  ansible.builtin.command:
+    argv:
+      - defaults
+      - write
+      - com.apple.symbolichotkeys
+      - AppleSymbolicHotKeys
+      - -dict-add
+      - "{{ item.id }}"
+      - >-
+        <dict><key>enabled</key><true/><key>value</key><dict>
+        <key>type</key><string>standard</string>
+        <key>parameters</key><array><integer>65535</integer>
+        <integer>{{ item.key_code }}</integer><integer>262144</integer></array>
+        </dict></dict>
+  vars:
+    current: "{{ (osx_hotkeys.stdout | from_json) if osx_hotkeys.rc == 0 else {} }}"
+    hotkey: "{{ current[item.id | string] | default({}) }}"
+  when: >-
+    not (hotkey.enabled | default(false))
+    or hotkey.value.parameters | default([]) != [65535, item.key_code, 262144]
+  loop:
+    - { id: 118, key_code: 18 } # desktop 1
+    - { id: 119, key_code: 19 } # desktop 2
+    - { id: 120, key_code: 20 } # desktop 3
+    - { id: 121, key_code: 21 } # desktop 4
+    - { id: 122, key_code: 23 } # desktop 5
+    - { id: 123, key_code: 22 } # desktop 6
+  loop_control:
+    label: "desktop {{ item.id - 117 }}"
+  register: osx_desktop_hotkeys
+
+# Applies the new shortcuts without logging out.
+- name: "Reload keyboard shortcuts"
+  ansible.builtin.command: /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+  when: osx_desktop_hotkeys.changed

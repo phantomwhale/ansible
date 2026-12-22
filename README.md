@@ -106,6 +106,8 @@ These steps need a signed-in app, a permission prompt, or files from the old mac
   skhd --start-service
   ```
 
+- **Desktops:** Ctrl-1 to Ctrl-6 switch desktops only when those desktops exist. Open Mission Control and add desktops until there are six.
+
 - **Shell secrets:** with 1Password signed in, write `~/.zshenv.local`:
 
   ```sh
