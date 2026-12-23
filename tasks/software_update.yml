@@ -1,0 +1,29 @@
+---
+# Automatic updates (System Settings → General → Software Update → Automatic
+# updates): check for, and download, updates; install Security Responses and
+# system files (XProtect and other data files). macOS updates themselves still
+# wait for you. Reading needs no root, so sudo only runs when a key is off.
+- name: "Read the automatic update settings"
+  ansible.builtin.command: "defaults read /Library/Preferences/com.apple.SoftwareUpdate {{ item }}"
+  loop:
+    - AutomaticCheckEnabled
+    - AutomaticDownload
+    - CriticalUpdateInstall # Security Responses
+    - ConfigDataInstall # XProtect and other system data files
+  register: software_update_settings
+  changed_when: false
+  failed_when: false # a key macOS hasn't written yet reads as an error
+  check_mode: false # read-only, and the next task needs its output
+
+# One sudo for all of them: with Touch ID for sudo, each sudo is a prompt.
+- name: "Turn on automatic security updates"
+  ansible.builtin.shell: >-
+    for key in {{ software_update_off | map('quote') | join(' ') }}; do
+    /usr/bin/defaults write /Library/Preferences/com.apple.SoftwareUpdate "$key" -bool true || exit;
+    done
+  become: true
+  vars:
+    software_update_off: >-
+      {{ software_update_settings.results | rejectattr('stdout', 'eq', '1')
+         | map(attribute='item') | list }}
+  when: software_update_off | length > 0

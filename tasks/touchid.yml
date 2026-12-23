@@ -1,0 +1,26 @@
+---
+# Touch ID for sudo. /etc/pam.d/sudo includes sudo_local, which macOS keeps
+# across updates (see /etc/pam.d/sudo_local.template). Touch ID doesn't reach
+# sudo inside tmux or herdr; there it asks for the password as before.
+# Comparing checksums needs no root, so sudo only runs when the file differs.
+- name: "Touch ID for sudo"
+  vars:
+    sudo_local_content: |
+      # sudo_local: local config file which survives system update and is included for sudo
+      # Written by ~/code/ansible (tasks/touchid.yml): Touch ID for sudo.
+      auth       sufficient     pam_tid.so
+  block:
+    - name: "Read /etc/pam.d/sudo_local"
+      ansible.builtin.stat:
+        path: /etc/pam.d/sudo_local
+      register: sudo_local
+
+    - name: "Write /etc/pam.d/sudo_local"
+      ansible.builtin.copy:
+        dest: /etc/pam.d/sudo_local
+        content: "{{ sudo_local_content }}"
+        owner: root
+        group: wheel
+        mode: "0444"
+      become: true
+      when: sudo_local.stat.checksum | default('') != sudo_local_content | hash('sha1')

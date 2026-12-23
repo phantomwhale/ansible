@@ -3,6 +3,20 @@
   vars_files:
     - default.config.yml
 
+  # Asked on every run. Ansible's own -K prompt keeps the password from tasks,
+  # and Homebrew needs it too (tasks/homebrew.yml), so ask here instead.
+  vars_prompt:
+    - name: sudo_password
+      prompt: "Sudo password (your login password)"
+      private: true
+
+  vars:
+    ansible_become_password: "{{ sudo_password }}"
+    # How long a sudo task waits for sudo to succeed. With Touch ID for sudo
+    # (tasks/touchid.yml), sudo first waits for a fingerprint; the default
+    # 10 seconds fails a task while the Touch ID dialog is still up.
+    ansible_local_become_success_timeout: 60
+
   tasks:
     - import_tasks: ./tasks/homebrew.yml
       tags: ['homebrew']
@@ -31,9 +45,16 @@
     - import_tasks: ./tasks/osx.yml
       tags: ["osx"]
 
-    # The only task that needs sudo; ansible.cfg asks for the password.
+    # These need sudo, but only run it when a setting is off.
     - import_tasks: ./tasks/firewall.yml
       tags: ["firewall"]
+
+    - import_tasks: ./tasks/software_update.yml
+      tags: ["software_update"]
+
+    # Last, so a new machine's first run sets everything else up by password.
+    - import_tasks: ./tasks/touchid.yml
+      tags: ["touchid"]
 
     # dockutil comes from the Brewfile.
     - import_tasks: ./tasks/dock.yml

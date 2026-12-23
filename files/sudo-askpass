@@ -1,0 +1,5 @@
+#!/bin/sh
+# SUDO_ASKPASS helper for `brew` run from Ansible (tasks/homebrew.yml): prints
+# the playbook's sudo password, which the task passes in the environment.
+# Homebrew only keeps HOMEBREW_* (and a few other) variables, hence the name.
+printf '%s\n' "$HOMEBREW_SUDO_PASSWORD"

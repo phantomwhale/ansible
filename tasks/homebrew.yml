@@ -1,17 +1,33 @@
 ---
-# Homebrew itself is installed during bootstrap (see README). This only applies
-# the Brewfile, which declares its own taps.
-#
-# Install missing entries only; never upgrade outdated ones. `brew bundle` runs
-# here without a TTY, so any upgrade that needs sudo (some casks)
-# can't prompt for a password and fails. Upgrade interactively instead:
-# `brew bundle upgrade` or `brew upgrade`.
+# Homebrew itself is installed during bootstrap (see README). This applies the
+# Brewfile, after installing the one cask that needs the playbook's sudo.
 #
 # Brewfile entries marked `trusted: true` are trusted as they install, and
 # Homebrew saves that trust under $XDG_CONFIG_HOME/homebrew (~/.homebrew when
 # it's unset). The stowed .zshrc sets XDG_CONFIG_HOME=~/.config, so set it
 # here too: otherwise a new machine's first run saves trust where later shells
 # never look, and `brew upgrade` refuses the third-party packages.
+
+# Google Drive's cask runs a .pkg installer, which Homebrew runs with sudo.
+# Without a terminal that sudo can't prompt, so SUDO_ASKPASS makes Homebrew
+# call `sudo -A`, and files/sudo-askpass answers with the playbook's sudo
+# password. Installing it here first means `brew bundle` finds it installed.
+# no_log keeps the password out of output, so a failure shows as censored:
+# rerun `brew install --cask google-drive` in a terminal to see why.
+- name: Install Google Drive
+  ansible.builtin.command:
+    cmd: "{{ homebrew_brew_bin_path }}/brew install --cask google-drive"
+    creates: /Applications/Google Drive.app
+  environment:
+    SUDO_ASKPASS: "{{ playbook_dir }}/files/sudo-askpass"
+    HOMEBREW_SUDO_PASSWORD: "{{ sudo_password }}"
+    XDG_CONFIG_HOME: "{{ lookup('env', 'HOME') }}/.config"
+  no_log: true
+
+# Install missing entries only; never upgrade outdated ones. `brew bundle` runs
+# here without a TTY, so any upgrade that needs sudo (some casks)
+# can't prompt for a password and fails. Upgrade interactively instead:
+# `brew bundle upgrade` or `brew upgrade`.
 - name: Install Brewfile packages
   ansible.builtin.command:
     cmd: "{{ homebrew_brew_bin_path }}/brew bundle install --file {{ playbook_dir }}/Brewfile"

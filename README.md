@@ -39,10 +39,10 @@ This playbook should install and configures most of the software I use on my Mac
 
    The playbook clones the private dotfiles repo with this login, and afterwards the stowed `.gitconfig` makes git use it for all GitHub access over HTTPS, rewriting `git@github.com:` URLs to HTTPS.
 
-4. Install the casks that use `.pkg` installers. Homebrew always runs `.pkg` installers with `sudo`, which can't prompt for a password inside Ansible, so install these from a terminal first:
+4. Install Tailscale, whose cask uses a `.pkg` installer. Homebrew always runs `.pkg` installers with `sudo`, which can't prompt for a password inside the playbook's `brew bundle`, so install it from a terminal first (the playbook installs Google Drive's `.pkg` itself):
 
    ```sh
-   /opt/homebrew/bin/brew install --cask google-drive tailscale-app
+   /opt/homebrew/bin/brew install --cask tailscale-app
    ```
 
 5. Clone this repository and change into it:
@@ -58,11 +58,13 @@ This playbook should install and configures most of the software I use on my Mac
    /opt/homebrew/bin/ansible-galaxy install -r requirements.yml
    ```
 
-7. Run the playbook. It starts by asking for your login password at the 'BECOME password' prompt, on every run: turning on the macOS firewall is the one task that needs `sudo`:
+7. Run the playbook. It starts by asking for your login password, on every run: installing Google Drive and turning on the firewall, automatic security updates and Touch ID for `sudo` need it:
 
    ```sh
    /opt/homebrew/bin/ansible-playbook local.yml
    ```
+
+   Those tasks only use `sudo` when something needs changing. Once Touch ID for `sudo` is on, each of them first shows a Touch ID dialog: touch the sensor, or cancel it to use the password you typed.
 
 8. Open 1Password, sign in, and in **Settings → Developer** turn on:
 

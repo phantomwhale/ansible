@@ -2,7 +2,7 @@
 # The macOS application firewall (System Settings → Network → Firewall), with
 # its default settings: signed apps may accept incoming connections, no
 # stealth mode. Reading the state needs no root; turning it on does, with the
-# sudo password ansible.cfg asks for at the start of every run.
+# sudo password local.yml asks for at the start of every run.
 - name: "Read the firewall state"
   ansible.builtin.command: /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
   register: firewall_state
