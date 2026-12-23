@@ -12,6 +12,9 @@ idiomatic_version_file_enable_tools = ["ruby"]
 # Precompiled binaries only - never fall back to a ruby-build source compile.
 compile = false
 
+[settings.github]
+credential_command = "gh auth token"
+
 [tools]
 {# A tool's value is a version string, a list of versions (the first is the
    default), or a mapping of tool options rendered as a TOML inline table. JSON
