@@ -58,7 +58,7 @@ This playbook should install and configures most of the software I use on my Mac
    /opt/homebrew/bin/ansible-galaxy install -r requirements.yml
    ```
 
-7. Run the playbook. No task needs `sudo`, so there is no 'BECOME' password prompt:
+7. Run the playbook. It starts by asking for your login password at the 'BECOME password' prompt, on every run: turning on the macOS firewall is the one task that needs `sudo`:
 
    ```sh
    /opt/homebrew/bin/ansible-playbook local.yml

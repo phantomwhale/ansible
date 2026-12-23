@@ -31,6 +31,10 @@
     - import_tasks: ./tasks/osx.yml
       tags: ["osx"]
 
+    # The only task that needs sudo; ansible.cfg asks for the password.
+    - import_tasks: ./tasks/firewall.yml
+      tags: ["firewall"]
+
     # dockutil comes from the Brewfile.
     - import_tasks: ./tasks/dock.yml
       tags: ["dock"]
