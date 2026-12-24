@@ -17,12 +17,14 @@ mise_global_tools:
   python: "latest"
   # Each time mise installs a Ruby, it installs the RuboCop plugins that
   # ~/.rubocop.yml (dotfiles) loads, so Mason's rubocop can lint files outside
-  # projects. Keep this list in step with that file's `plugins:`.
+  # projects. Keep this list in step with that file's `plugins:`. It also
+  # installs ruby-lsp, which Neovim runs with `mise x -- ruby-lsp` so the server
+  # matches each project's Ruby (Mason's copy broke under other Rubies).
   ruby:
     version: "latest"
     postinstall: >-
-      gem install --no-document rubocop rubocop-graphql rubocop-performance
-      rubocop-rails rubocop-rspec rubocop-thread_safety
+      gem install --no-document ruby-lsp rubocop rubocop-graphql
+      rubocop-performance rubocop-rails rubocop-rspec rubocop-thread_safety
   yarn: "1" # stay on the Yarn 1.x classic line
   # Portable dev CLIs
   shellcheck: "latest"
